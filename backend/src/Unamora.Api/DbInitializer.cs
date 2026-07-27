@@ -80,8 +80,8 @@ public static class DbInitializer
             adminUser = new ApplicationUser
             {
                 Id = adminId,
-                UserName = "NyikoAdmin",
-                Email = "admin@unamora.com",
+                UserName = "NyikoAdmin@gmail.com",
+                Email = "NyikoAdmin@gmail.com",
                 FirstName = "Nyiko",
                 LastName = "Admin",
                 PhoneNumber = "0831234567",
@@ -96,6 +96,22 @@ public static class DbInitializer
             
             // Assign Admin role
             await userManager.AddToRoleAsync(adminUser, "Admin");
+        }
+        else
+        {
+            adminUser.UserName = "NyikoAdmin@gmail.com";
+            adminUser.Email = "NyikoAdmin@gmail.com";
+            adminUser.FirstName = "Nyiko";
+            adminUser.LastName = "Admin";
+            adminUser.EmailConfirmed = true;
+            adminUser.PhoneNumberConfirmed = true;
+            adminUser.IsActive = true;
+            await userManager.UpdateAsync(adminUser);
+
+            if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+            {
+                await userManager.AddToRoleAsync(adminUser, "Admin");
+            }
         }
 
         // 4. Seed Mock Client User & Profile

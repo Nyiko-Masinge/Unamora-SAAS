@@ -1,6 +1,7 @@
-import axios, { AxiosInstance } from 'axios';
+import axios from 'axios';
+import type { AxiosInstance } from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://localhost:7283/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5107/api';
 
 export interface LoginRequest {
   email: string;
@@ -17,14 +18,16 @@ export interface RegisterRequest {
 }
 
 export interface AuthResponse {
-  token: string;
-  refreshToken: string;
+  accessToken?: string;
+  token?: string;
+  refreshToken?: string;
   user: {
     id: string;
     email: string;
     firstName: string;
     lastName: string;
-    role: string;
+    role?: string;
+    roles?: string[];
   };
 }
 
@@ -71,18 +74,26 @@ class ApiService {
   // Auth endpoints
   async login(credentials: LoginRequest): Promise<AuthResponse> {
     const response = await this.api.post<AuthResponse>('/auth/login', credentials);
-    if (response.data.token) {
-      localStorage.setItem('authToken', response.data.token);
-      localStorage.setItem('refreshToken', response.data.refreshToken);
+    const accessToken = response.data.accessToken ?? response.data.token;
+    const refreshToken = response.data.refreshToken;
+    if (accessToken) {
+      localStorage.setItem('authToken', accessToken);
+    }
+    if (refreshToken) {
+      localStorage.setItem('refreshToken', refreshToken);
     }
     return response.data;
   }
 
   async register(data: RegisterRequest): Promise<AuthResponse> {
     const response = await this.api.post<AuthResponse>('/auth/register', data);
-    if (response.data.token) {
-      localStorage.setItem('authToken', response.data.token);
-      localStorage.setItem('refreshToken', response.data.refreshToken);
+    const accessToken = response.data.accessToken ?? response.data.token;
+    const refreshToken = response.data.refreshToken;
+    if (accessToken) {
+      localStorage.setItem('authToken', accessToken);
+    }
+    if (refreshToken) {
+      localStorage.setItem('refreshToken', refreshToken);
     }
     return response.data;
   }

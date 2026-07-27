@@ -1,4 +1,5 @@
-import React, { useState, FormEvent } from 'react';
+import React, { useState } from 'react';
+import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
@@ -58,7 +59,14 @@ const Register: React.FC = () => {
         password: formData.password,
         role: role,
       });
-      navigate('/profile-setup');
+
+      if (role === 'Client') {
+        navigate('/dashboard');
+      } else if (role === 'Tradesperson') {
+        navigate('/profile-setup');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err: any) {
       setError(err.response?.data?.message || 'Registration failed. Please try again.');
     } finally {

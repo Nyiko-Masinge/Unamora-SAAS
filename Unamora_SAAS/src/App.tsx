@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import './App.css';
@@ -21,15 +22,15 @@ import CreateJobRequest from './pages/Bookings/CreateJobRequest';
 import MyBookings from './pages/Bookings/MyBookings';
 
 // Feature Pages
-import ChatList from './pages/Chat/ChatList';
-import PaymentPage from './pages/Payments/PaymentPage';
-import ReviewDisplay from './pages/Reviews/ReviewDisplay';
+import { ChatList } from './pages/Chat/ChatList';
+import { PaymentPage } from './pages/Payments/PaymentPage';
+import { ReviewDisplay } from './pages/Reviews/ReviewDisplay';
 
 // Admin Pages
-import AdminDashboard from './pages/Admin/AdminDashboard';
+import { AdminDashboard } from './pages/Admin/AdminDashboard';
 
 // Protected Route Component
-const ProtectedRoute = ({ children, requiredRole }: { children: JSX.Element; requiredRole?: string }) => {
+const ProtectedRoute = ({ children, requiredRole }: { children: ReactElement; requiredRole?: string }) => {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
@@ -40,7 +41,9 @@ const ProtectedRoute = ({ children, requiredRole }: { children: JSX.Element; req
     return <Navigate to="/login" replace />;
   }
 
-  if (requiredRole && user.role !== requiredRole) {
+  const normalizedRole = user.roles?.[0] || user.role || 'Client';
+
+  if (requiredRole && normalizedRole !== requiredRole) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -49,15 +52,22 @@ const ProtectedRoute = ({ children, requiredRole }: { children: JSX.Element; req
 
 function AppRoutes() {
   const { user } = useAuth();
+  const role = user?.roles?.[0] || user?.role || 'Client';
+
+  const getHomeRoute = () => {
+    if (!user) return '/';
+    if (role === 'Admin') return '/admin/dashboard';
+    return '/dashboard';
+  };
 
   return (
     <Router>
       <Routes>
         <Route element={<Layout />}>
           {/* Auth Routes */}
-          <Route path="/" element={!user ? <Landing /> : <Navigate to="/dashboard" />} />
-          <Route path="/login" element={!user ? <Login /> : <Navigate to="/dashboard" />} />
-          <Route path="/register" element={!user ? <Register /> : <Navigate to="/dashboard" />} />
+          <Route path="/" element={!user ? <Landing /> : <Navigate to={getHomeRoute()} />} />
+          <Route path="/login" element={!user ? <Login /> : <Navigate to={getHomeRoute()} />} />
+          <Route path="/register" element={!user ? <Register /> : <Navigate to={getHomeRoute()} />} />
           <Route path="/profile-setup" element={<ProtectedRoute><ProfileSetup /></ProtectedRoute>} />
           
           {/* Public Routes */}
@@ -77,7 +87,7 @@ function AppRoutes() {
           {/* Feature Routes */}
           <Route path="/chat" element={<ProtectedRoute><ChatList /></ProtectedRoute>} />
           <Route path="/payments" element={<ProtectedRoute><PaymentPage /></ProtectedRoute>} />
-          <Route path="/reviews" element={<ProtectedRoute><ReviewDisplay /></ProtectedRoute>} />
+          <Route path="/reviews" element={<ProtectedRoute><ReviewDisplay userId={user?.id ?? ''} /></ProtectedRoute>} />
 
           {/* Admin Routes */}
           <Route path="/admin/dashboard" element={<ProtectedRoute requiredRole="Admin"><AdminDashboard /></ProtectedRoute>} />

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
 import Button from '../../components/Button';
 import Badge from '../../components/Badge';
 import Rating from '../../components/Rating';
@@ -10,7 +9,6 @@ import './ProfileView.css';
 
 const ProfileView: React.FC = () => {
   const { userId } = useParams();
-  const { user } = useAuth();
   const navigate = useNavigate();
   const [isSaved, setIsSaved] = useState(false);
 

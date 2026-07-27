@@ -1,4 +1,5 @@
-import React, { useState, FormEvent } from 'react';
+import React, { useState } from 'react';
+import type { FormEvent } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
@@ -18,8 +19,23 @@ const Login: React.FC = () => {
 
     try {
       await login(email, password);
-      const from = (location.state as any)?.from?.pathname || '/dashboard';
-      navigate(from);
+
+      const from = (location.state as any)?.from?.pathname;
+      if (from && from !== '/login' && from !== '/register') {
+        navigate(from);
+        return;
+      }
+
+      const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
+      const role = storedUser?.role || storedUser?.roles?.[0] || 'Client';
+
+      if (role === 'Admin') {
+        navigate('/admin/dashboard');
+      } else if (role === 'Tradesperson') {
+        navigate('/dashboard');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err: any) {
       setError(err.response?.data?.message || 'Login failed. Please try again.');
     } finally {
